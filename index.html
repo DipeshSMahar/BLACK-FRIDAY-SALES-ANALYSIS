@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Black Friday Sales Analysis — Retail Analytics Capstone</title>
+<meta name="description" content="An end-to-end retail analytics project on 550,000+ Black Friday transactions: Excel validation, MySQL schema design, Python hypothesis testing, and Power BI dashboards." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#0F1B33;
+    --navy:#1B2A4A;
+    --navy-2:#233657;
+    --paper:#F7F4EC;
+    --paper-2:#EEE9DA;
+    --gold:#D9A441;
+    --gold-deep:#B7791F;
+    --ember:#C1443C;
+    --ink-text:#1A1D26;
+    --paper-text:#F4F1E8;
+    --muted:#6B7280;
+    --muted-on-dark:#9AA6C0;
+    --line:#DDD6C2;
+    --line-dark:rgba(244,241,232,0.14);
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink-text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+
+  :focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink);
+    border-bottom:1px solid var(--line-dark);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; color:var(--paper-text); text-decoration:none;}
+  .brand-mark{
+    width:30px; height:30px; border-radius:6px;
+    background:linear-gradient(135deg, var(--gold), var(--gold-deep));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px; color:var(--ink);
+  }
+  .brand-name{font-family:'Fraunces',serif; font-weight:600; font-size:17px; letter-spacing:0.2px;}
+  .tabs{display:flex; gap:4px; background:rgba(255,255,255,0.05); padding:4px; border-radius:999px;}
+  .tab-btn{
+    appearance:none; border:none; background:transparent; cursor:pointer;
+    color:var(--muted-on-dark); font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px;
+    padding:9px 16px; border-radius:999px; transition:background .18s ease, color .18s ease;
+  }
+  .tab-btn:hover{color:var(--paper-text);}
+  .tab-btn.active{background:var(--gold); color:var(--ink);}
+  .nav-links{display:flex; align-items:center; gap:16px;}
+  .gh-link{
+    font-size:13px; color:var(--muted-on-dark); text-decoration:none; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+  .gh-link:hover{color:var(--paper-text);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:radial-gradient(circle at 18% 20%, var(--navy-2), var(--ink) 65%);
+    color:var(--paper-text);
+    padding:88px 24px 110px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-inner{max-width:1180px; margin:0 auto; position:relative; z-index:2;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--gold); margin:0 0 18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:22px; height:1px; background:var(--gold);}
+  .hero h1{
+    font-size:clamp(34px,5vw,58px); line-height:1.05; margin:0 0 20px; font-weight:600;
+    max-width:820px;
+  }
+  .hero-sub{font-size:17px; color:var(--muted-on-dark); max-width:620px; line-height:1.6; margin:0 0 44px;}
+  .ticker-row{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:1px; background:var(--line-dark); border:1px solid var(--line-dark); border-radius:var(--radius);
+    overflow:hidden; max-width:920px;
+  }
+  .ticker-cell{background:var(--ink); padding:22px 22px 20px;}
+  .ticker-val{font-family:'IBM Plex Mono',monospace; font-size:clamp(22px,3vw,30px); font-weight:600; color:var(--paper-text); letter-spacing:-0.5px;}
+  .ticker-label{font-size:12px; color:var(--muted-on-dark); margin-top:6px; text-transform:uppercase; letter-spacing:0.06em;}
+
+  /* torn receipt edge divider */
+  .receipt-edge{
+    position:relative; height:22px; background:var(--paper);
+  }
+  .receipt-edge svg{position:absolute; top:-1px; left:0; width:100%; height:24px; display:block;}
+
+  /* ---------- SECTION SHELL ---------- */
+  .section{max-width:1180px; margin:0 auto; padding:64px 24px;}
+  .section-head{max-width:680px; margin-bottom:40px;}
+  .kicker{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold-deep); margin:0 0 10px;}
+  .section h2{font-size:clamp(26px,3.4vw,36px); margin:0 0 14px; font-weight:600;}
+  .section-desc{color:var(--muted); font-size:15.5px; line-height:1.65;}
+
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  /* ---------- OVERVIEW: pipeline ---------- */
+  .pipeline{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:8px;}
+  .pipe-step{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 16px; position:relative;
+  }
+  .pipe-num{font-family:'IBM Plex Mono',monospace; color:var(--gold-deep); font-size:12px; font-weight:600; margin-bottom:10px;}
+  .pipe-title{font-weight:700; font-size:14.5px; margin-bottom:6px;}
+  .pipe-desc{font-size:12.5px; color:var(--muted); line-height:1.5;}
+  .pipe-arrow{
+    display:none;
+  }
+
+  .story-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:start; margin-top:56px;}
+  .story-text p{font-size:15.5px; line-height:1.75; color:#2A2E38;}
+  .kpi-stack{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .kpi-card{
+    background:var(--navy); color:var(--paper-text); border-radius:var(--radius); padding:20px;
+  }
+  .kpi-num{font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; color:var(--gold);}
+  .kpi-lbl{font-size:12px; color:var(--muted-on-dark); margin-top:6px;}
+
+  /* ---------- INSIGHTS ---------- */
+  .insight-cards{display:flex; flex-direction:column; gap:2px; margin-bottom:52px;}
+  .insight-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px; margin-bottom:12px;
+    display:grid; grid-template-columns:44px 1fr; gap:18px;
+  }
+  .insight-tag{
+    width:44px; height:44px; border-radius:50%; background:var(--paper-2);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--gold-deep); font-size:15px;
+  }
+  .insight-card.flag .insight-tag{background:var(--ember); color:#fff;}
+  .insight-title{font-weight:700; font-size:15.5px; margin-bottom:6px;}
+  .insight-body{font-size:14px; color:var(--muted); line-height:1.6;}
+  .insight-stat{
+    display:inline-block; margin-top:10px; font-family:'IBM Plex Mono',monospace; font-size:12.5px;
+    background:var(--paper-2); padding:4px 10px; border-radius:999px; color:var(--ink-text); font-weight:600;
+  }
+
+  .explorer{
+    background:var(--navy); border-radius:14px; padding:34px; color:var(--paper-text);
+  }
+  .explorer-head{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; margin-bottom:22px;}
+  .explorer-head h3{margin:0 0 6px; font-size:20px;}
+  .explorer-head p{margin:0; color:var(--muted-on-dark); font-size:13.5px; max-width:480px;}
+  .hyp-toggles{display:flex; gap:8px; flex-wrap:wrap;}
+  .hyp-btn{
+    appearance:none; cursor:pointer; border:1px solid var(--line-dark); background:transparent;
+    color:var(--muted-on-dark); font-family:'IBM Plex Mono',monospace; font-size:12.5px; font-weight:600;
+    padding:8px 14px; border-radius:8px; transition:all .18s ease;
+  }
+  .hyp-btn:hover{border-color:var(--gold);}
+  .hyp-btn.active{background:var(--gold); color:var(--ink); border-color:var(--gold);}
+  .explorer-body{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center;}
+  .chart-wrap{background:rgba(255,255,255,0.03); border-radius:10px; padding:18px; height:280px;}
+  .verdict-box{background:rgba(255,255,255,0.04); border-radius:10px; padding:22px;}
+  .verdict-pill{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:700;
+    padding:5px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px;
+  }
+  .pill-confirmed{background:rgba(217,164,65,0.18); color:var(--gold);}
+  .pill-reversed{background:rgba(193,68,60,0.2); color:#F3A29D;}
+  .pill-null{background:rgba(154,166,192,0.18); color:var(--muted-on-dark);}
+  .verdict-text{font-size:14px; line-height:1.65; color:var(--paper-text); margin-bottom:14px;}
+  .verdict-stats{display:flex; gap:22px; flex-wrap:wrap;}
+  .vstat-val{font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:600; color:var(--gold);}
+  .vstat-lbl{font-size:11px; color:var(--muted-on-dark); margin-top:3px;}
+
+  /* ---------- DASHBOARDS ---------- */
+  .dash-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  .dash-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+  }
+  .dash-thumb{
+    aspect-ratio:16/10; background:
+      repeating-linear-gradient(45deg, var(--paper-2), var(--paper-2) 10px, #fff 10px, #fff 20px);
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px;
+    border-bottom:1px solid var(--line);
+  }
+  .dash-thumb img{width:100%; height:100%; object-fit:cover;}
+  .dash-thumb-label{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); text-align:center; padding:0 20px;}
+  .dash-body{padding:20px 22px;}
+  .dash-body h3{margin:0 0 8px; font-size:16.5px;}
+  .dash-body p{margin:0 0 16px; font-size:13.5px; color:var(--muted); line-height:1.6;}
+  .dash-links{display:flex; gap:10px; flex-wrap:wrap;}
+  .btn{
+    appearance:none; border:1px solid var(--ink-text); background:var(--ink); color:var(--paper-text);
+    text-decoration:none; font-size:12.5px; font-weight:600; padding:9px 16px; border-radius:8px;
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  }
+  .btn.secondary{background:transparent; color:var(--ink-text); border-color:var(--line);}
+  .btn:hover{opacity:0.85;}
+  .dash-note{
+    margin-top:24px; background:var(--paper-2); border-radius:var(--radius); padding:18px 20px;
+    font-size:13px; color:var(--muted); line-height:1.6;
+  }
+
+  /* ---------- DATA ---------- */
+  .data-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:20px;}
+  .data-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:22px;}
+  .data-card h3{margin:0 0 4px; font-size:15.5px;}
+  .data-card .hint{font-size:12px; color:var(--muted); margin-bottom:14px;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    text-align:left; font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.04em; color:var(--muted); padding:8px 6px; border-bottom:1px solid var(--line);
+    cursor:pointer; user-select:none;
+  }
+  th:hover{color:var(--gold-deep);}
+  th .arrow{opacity:0.4; margin-left:4px;}
+  td{padding:9px 6px; border-bottom:1px solid var(--paper-2); font-family:'IBM Plex Mono',monospace;}
+  td:first-child, th:first-child{font-family:'Inter',sans-serif;}
+
+  .repo-links{display:flex; flex-direction:column; gap:2px;}
+  .repo-link{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:13px 4px; border-bottom:1px solid var(--paper-2); text-decoration:none; color:var(--ink-text);
+  }
+  .repo-link:hover .repo-name{color:var(--gold-deep);}
+  .repo-name{font-weight:600; font-size:13.5px;}
+  .repo-desc{font-size:12px; color:var(--muted); margin-top:2px;}
+  .repo-arrow{font-family:'IBM Plex Mono',monospace; color:var(--muted); font-size:14px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--ink); color:var(--muted-on-dark); padding:40px 24px; text-align:center; font-size:13px;
+  }
+  footer a{color:var(--gold); text-decoration:none; font-weight:600;}
+
+  @media (max-width:860px){
+    .pipeline{grid-template-columns:1fr 1fr;}
+    .story-grid{grid-template-columns:1fr;}
+    .explorer-body{grid-template-columns:1fr;}
+    .dash-grid{grid-template-columns:1fr;}
+    .data-grid{grid-template-columns:1fr;}
+    .tabs{display:none;}
+    .nav-inner{flex-wrap:wrap; gap:12px;}
+  }
+  @media (max-width:560px){
+    .pipeline{grid-template-columns:1fr;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand">
+      <span class="brand-mark">BF</span>
+      <span class="brand-name">Black Friday Analysis</span>
+    </a>
+    <div class="tabs" role="tablist" aria-label="Site sections">
+      <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+      <button class="tab-btn" data-tab="insights" role="tab" aria-selected="false">Insights</button>
+      <button class="tab-btn" data-tab="dashboards" role="tab" aria-selected="false">Dashboards</button>
+      <button class="tab-btn" data-tab="data" role="tab" aria-selected="false">Data</button>
+    </div>
+    <div class="nav-links">
+      <a class="gh-link" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS" target="_blank" rel="noopener">View source ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Retail Analytics Capstone</p>
+    <h1>Black Friday, decoded — one sale at a time.</h1>
+    <p class="hero-sub">550,068 transactions, one flat table, and four assumptions retail leadership would've bet money on. This project ran the numbers to find out which bets were right — and which ones weren't.</p>
+    <div class="ticker-row">
+      <div class="ticker-cell"><div class="ticker-val mono" data-count="5.09" data-suffix=" Bn" data-prefix="₹">₹0 Bn</div><div class="ticker-label">Total sales</div></div>
+      <div class="ticker-cell"><div class="ticker-val mono" data-count="550068" data-format="int">0</div><div class="ticker-label">Transactions</div></div>
+      <div class="ticker-cell"><div class="ticker-val mono" data-count="5891" data-format="int">0</div><div class="ticker-label">Unique customers</div></div>
+      <div class="ticker-cell"><div class="ticker-val mono" data-count="100" data-suffix="%">0%</div><div class="ticker-label">Repeat purchase rate</div></div>
+    </div>
+  </div>
+</header>
+<div class="receipt-edge">
+  <svg viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0,24 L0,10 L10,18 L20,8 L30,16 L40,6 L50,18 L60,10 L70,20 L80,8 L90,16 L100,6 L110,18 L120,10 L130,20 L140,8 L150,16 L160,6 L170,18 L180,10 L190,20 L200,8 L210,16 L220,6 L230,18 L240,10 L250,20 L260,8 L270,16 L280,6 L290,18 L300,10 L310,20 L320,8 L330,16 L340,6 L350,18 L360,10 L370,20 L380,8 L390,16 L400,10 L400,24 Z" fill="#0F1B33"/></svg>
+</div>
+
+<main>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section class="tab-panel active" id="overview" data-panel="overview">
+    <div class="section">
+      <div class="section-head">
+        <p class="kicker">01 — The pipeline</p>
+        <h2>Five tools, one story</h2>
+        <p class="section-desc">Every stage feeds the next — from a raw CSV to a live, filterable dashboard leadership can actually use.</p>
+      </div>
+      <div class="pipeline">
+        <div class="pipe-step"><div class="pipe-num">01</div><div class="pipe-title">Excel</div><div class="pipe-desc">Validated 550K rows — conditional formatting, outlier checks, data quality log.</div></div>
+        <div class="pipe-step"><div class="pipe-num">02</div><div class="pipe-title">MySQL</div><div class="pipe-desc">Composite key, CHECK constraint, 3 views, bulk-loaded via LOAD DATA INFILE.</div></div>
+        <div class="pipe-step"><div class="pipe-num">03</div><div class="pipe-title">Python</div><div class="pipe-desc">Feature engineering, EDA, and 4 hypothesis tests with scipy.stats.</div></div>
+        <div class="pipe-step"><div class="pipe-num">04</div><div class="pipe-title">Power BI</div><div class="pipe-desc">Executive & Marketing dashboards, connected live to MySQL.</div></div>
+        <div class="pipe-step"><div class="pipe-num">05</div><div class="pipe-title">Report</div><div class="pipe-desc">4 strategic recommendations, each tied to a validated finding.</div></div>
+      </div>
+
+      <div class="story-grid">
+        <div class="story-text">
+          <p><strong>The brief:</strong> a retailer with both metro and Tier-2/3 city presence needed to know which customer segments actually drove Black Friday revenue — and whether their marketing assumptions held up.</p>
+          <p>Before touching the data, four hypotheses were set based on standard retail assumptions: metro customers spend more, married customers buy across more categories, gender affects spend, and occupation or city tenure predicts purchase size.</p>
+          <p>Two were confirmed. Two were rejected — including the headline finding: <strong>Tier-2/3 customers actually outspend metro customers</strong>, the opposite of what the business expected going in. That single reversal reshaped the final recommendations.</p>
+        </div>
+        <div class="kpi-stack">
+          <div class="kpi-card"><div class="kpi-num">3,631</div><div class="kpi-lbl">Unique products</div></div>
+          <div class="kpi-card"><div class="kpi-num">72.7%</div><div class="kpi-lbl">Revenue from top 3 categories</div></div>
+          <div class="kpi-card"><div class="kpi-num">9.64</div><div class="kpi-lbl">Avg. categories per customer</div></div>
+          <div class="kpi-card"><div class="kpi-num">4 of 4</div><div class="kpi-lbl">Hypotheses tested</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INSIGHTS ================= -->
+  <section class="tab-panel" id="insights" data-panel="insights">
+    <div class="section">
+      <div class="section-head">
+        <p class="kicker">02 — What the data said</p>
+        <h2>Five findings, tested not assumed</h2>
+        <p class="section-desc">Every number below is backed by a statistical test — t-tests, ANOVA, or correlation — with a 95% confidence interval.</p>
+      </div>
+
+      <div class="insight-cards">
+        <div class="insight-card flag">
+          <div class="insight-tag">1</div>
+          <div>
+            <div class="insight-title">Tier-2/3 cities outspend metro cities</div>
+            <div class="insight-body">City Category C averaged ₹9,719.92 per transaction vs ₹8,911.94 for City A — the reverse of the initial hypothesis.</div>
+            <span class="insight-stat">ANOVA · p &lt; 0.001</span>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-tag">2</div>
+          <div>
+            <div class="insight-title">Gender significantly affects purchase amount</div>
+            <div class="insight-body">Male customers spent ~8% more per transaction than female customers — ₹9,437.53 vs ₹8,734.57.</div>
+            <span class="insight-stat">t-test · p &lt; 0.001</span>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-tag">3</div>
+          <div>
+            <div class="insight-title">Product category — not demographics — drives spend</div>
+            <div class="insight-body">Occupation, marital status, and tenure all showed near-zero correlation with purchase. Product category showed the strongest relationship in the dataset.</div>
+            <span class="insight-stat">r = -0.34 (strongest)</span>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-tag">4</div>
+          <div>
+            <div class="insight-title">Purchases cluster around fixed price tiers</div>
+            <div class="insight-body">The purchase distribution is multi-modal — peaks near ₹7-8K, ₹15K, and ₹19-20K — not a smooth curve.</div>
+            <span class="insight-stat">Multi-modal distribution</span>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-tag">5</div>
+          <div>
+            <div class="insight-title">Marital status &amp; tenure: ruled out</div>
+            <div class="insight-body">Both were tested as segmentation levers and found not significant — a useful negative result, not a gap.</div>
+            <span class="insight-stat">p = 0.094 · not significant</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="explorer">
+        <div class="explorer-head">
+          <div>
+            <h3>Hypothesis explorer</h3>
+            <p>Click a hypothesis to see the underlying test, chart, and verdict.</p>
+          </div>
+          <div class="hyp-toggles" role="tablist" aria-label="Choose a hypothesis">
+            <button class="hyp-btn active" data-hyp="h1">H1 · City</button>
+            <button class="hyp-btn" data-hyp="h3">H3 · Gender</button>
+            <button class="hyp-btn" data-hyp="h2">H2 · Marital</button>
+            <button class="hyp-btn" data-hyp="h4">H4 · Occupation</button>
+          </div>
+        </div>
+        <div class="explorer-body">
+          <div class="chart-wrap"><canvas id="hypChart" role="img" aria-label="Chart showing the selected hypothesis test result"></canvas></div>
+          <div class="verdict-box" id="verdictBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DASHBOARDS ================= -->
+  <section class="tab-panel" id="dashboards" data-panel="dashboards">
+    <div class="section">
+      <div class="section-head">
+        <p class="kicker">03 — Live in Power BI</p>
+        <h2>Two dashboards, two audiences</h2>
+        <p class="section-desc">Both connect live to the MySQL database — filterable by age, gender, city, occupation, and product category.</p>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dash-thumb">
+            <img src="assets/executive_dashboard.png" alt="Executive Dashboard screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="dash-thumb-label" style="display:none;">Add assets/executive_dashboard.png to show this preview</div>
+          </div>
+          <div class="dash-body">
+            <h3>Executive Dashboard</h3>
+            <p>Total Sales, Avg Purchase, Top Products, City Contribution — the KPIs leadership checks daily.</p>
+            <div class="dash-links">
+              <a class="btn" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS/raw/main/Black_Friday_Dashboard.pbix">Download .pbix</a>
+              <a class="btn secondary" href="#data">View KPIs ↓</a>
+            </div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-thumb">
+            <img src="assets/marketing_dashboard.png" alt="Marketing Dashboard screenshot" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="dash-thumb-label" style="display:none;">Add assets/marketing_dashboard.png to show this preview</div>
+          </div>
+          <div class="dash-body">
+            <h3>Marketing Dashboard</h3>
+            <p>Customer segmentation, repeat-purchase rate, and category performance — built for the marketing team.</p>
+            <div class="dash-links">
+              <a class="btn" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS/raw/main/Black_Friday_Dashboard.pbix">Download .pbix</a>
+              <a class="btn secondary" href="#data">View segments ↓</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dash-note">
+        <strong>Note:</strong> to show real dashboard screenshots here instead of the placeholder pattern, add two PNG files to your repo at <code>assets/executive_dashboard.png</code> and <code>assets/marketing_dashboard.png</code> — this page will pick them up automatically.
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DATA ================= -->
+  <section class="tab-panel" id="data" data-panel="data">
+    <div class="section">
+      <div class="section-head">
+        <p class="kicker">04 — The numbers, and the files</p>
+        <h2>Underneath it all</h2>
+        <p class="section-desc">Sortable summary tables, plus direct links to every file behind this analysis.</p>
+      </div>
+
+      <div class="data-grid">
+        <div class="data-card">
+          <h3>Revenue by product category</h3>
+          <div class="hint">Click a column header to sort</div>
+          <table id="catTable">
+            <thead><tr><th data-key="cat">Category <span class="arrow">↕</span></th><th data-key="pct">% of sales <span class="arrow">↕</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="data-card">
+          <h3>Customer segmentation</h3>
+          <div class="hint">Click a column header to sort</div>
+          <table id="segTable">
+            <thead><tr><th data-key="seg">Segment <span class="arrow">↕</span></th><th data-key="count">Customers <span class="arrow">↕</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="data-card" style="margin-bottom:0;">
+        <h3>Project files</h3>
+        <div class="hint">Everything behind this analysis, on GitHub</div>
+        <div class="repo-links">
+          <a class="repo-link" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS/blob/main/Black_Friday_Data_DDL%20(Schema).sql" target="_blank" rel="noopener">
+            <div><div class="repo-name">Schema DDL (.sql)</div><div class="repo-desc">Table design, composite key, CHECK constraint, 3 views</div></div>
+            <span class="repo-arrow">↗</span>
+          </a>
+          <a class="repo-link" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS/blob/main/SQL%20data_ingestion%20(Black_friday_sales).sql" target="_blank" rel="noopener">
+            <div><div class="repo-name">Data ingestion script (.sql)</div><div class="repo-desc">LOAD DATA INFILE bulk load, 550,068 rows</div></div>
+            <span class="repo-arrow">↗</span>
+          </a>
+          <a class="repo-link" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS/blob/main/Black%20friday%20sales%20(Capstone).ipynb" target="_blank" rel="noopener">
+            <div><div class="repo-name">Python notebook (.ipynb)</div><div class="repo-desc">Feature engineering, EDA, and hypothesis testing</div></div>
+            <span class="repo-arrow">↗</span>
+          </a>
+          <a class="repo-link" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS/blob/main/Black_Friday_Data_Validated.xlsx" target="_blank" rel="noopener">
+            <div><div class="repo-name">Validated dataset (.xlsx)</div><div class="repo-desc">Conditional formatting + Data Quality Log</div></div>
+            <span class="repo-arrow">↗</span>
+          </a>
+          <a class="repo-link" href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS/blob/main/Black_Friday_Presentation.pptx" target="_blank" rel="noopener">
+            <div><div class="repo-name">Final presentation (.pptx)</div><div class="repo-desc">Insights, recommendations, and dashboards</div></div>
+            <span class="repo-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Built as part of a Retail Analytics capstone project · Data: Black Friday sales, 550,068 transactions</p>
+  <p><a href="https://github.com/DipeshSMahar/BLACK-FRIDAY-SALES-ANALYSIS" target="_blank" rel="noopener">View full repository on GitHub →</a></p>
+</footer>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- TAB SWITCHING ---------- */
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+      panels.forEach(p => p.classList.remove('active'));
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'});
+    });
+  });
+
+  /* ---------- HERO TICKER COUNT-UP ---------- */
+  function formatNum(v, fmt){
+    if(fmt === 'int') return Math.round(v).toLocaleString('en-IN');
+    return v.toFixed(2);
+  }
+  document.querySelectorAll('.ticker-val').forEach(el => {
+    const target = parseFloat(el.dataset.count);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const fmt = el.dataset.format || 'dec';
+    if(reduceMotion){ el.textContent = prefix + formatNum(target, fmt) + suffix; return; }
+    let start = null; const duration = 1400;
+    function step(ts){
+      if(!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = prefix + formatNum(target * eased, fmt) + suffix;
+      if(progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+
+  /* ---------- HYPOTHESIS EXPLORER ---------- */
+  const hypData = {
+    h1: {
+      label: 'City Category', type: 'bar',
+      labels: ['City A','City B','City C'],
+      values: [8911.94, 9151.30, 9719.92],
+      colors: ['#5B7FBF','#5B7FBF','#D9A441'],
+      verdict: 'reversed',
+      verdictLabel: 'Rejected — reversed',
+      text: 'Expected metro (A/B) to outspend Tier-2/3 (C). The opposite was true — City C averaged the highest transaction value.',
+      stat1: {v:'p < 0.001', l:'ANOVA'}, stat2: {v:'F = 1130.75', l:'F-statistic'}
+    },
+    h3: {
+      label: 'Gender', type: 'bar',
+      labels: ['Male','Female'],
+      values: [9437.53, 8734.57],
+      colors: ['#D9A441','#E8A2B0'],
+      verdict: 'confirmed',
+      verdictLabel: 'Confirmed',
+      text: 'Male customers spend significantly more per transaction than female customers — a validated, real gap.',
+      stat1: {v:'p < 0.001', l:'t-test'}, stat2: {v:'+8.0%', l:'Male vs Female'}
+    },
+    h2: {
+      label: 'Marital Status — Category Breadth', type: 'bar',
+      labels: ['Married','Single'],
+      values: [14.74, 14.88],
+      colors: ['#9AA6C0','#9AA6C0'],
+      verdict: 'null',
+      verdictLabel: 'Not significant',
+      text: 'Married and single customers showed statistically indistinguishable category breadth — this is not a useful segmentation lever.',
+      stat1: {v:'p = 0.094', l:'t-test'}, stat2: {v:'0.14', l:'Category gap'}
+    },
+    h4: {
+      label: 'Occupation & Tenure — Correlation with Purchase', type: 'bar',
+      labels: ['Occupation','City Tenure'],
+      values: [0.021, 0.005],
+      colors: ['#9AA6C0','#9AA6C0'],
+      verdict: 'null',
+      verdictLabel: 'Not significant',
+      text: 'Both were used as income/stability proxies. Neither showed a meaningful correlation with purchase amount.',
+      stat1: {v:'r = 0.021', l:'Occupation'}, stat2: {v:'r = 0.005', l:'City tenure'}
+    }
+  };
+
+  let hypChart;
+  function renderHyp(key){
+    const d = hypData[key];
+    const ctx = document.getElementById('hypChart').getContext('2d');
+    if(hypChart) hypChart.destroy();
+    hypChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: d.labels,
+        datasets: [{ data: d.values, backgroundColor: d.colors, borderRadius: 6, maxBarThickness: 70 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: reduceMotion ? false : { duration: 500 },
+        plugins: { legend: { display: false }, tooltip: { titleFont:{family:'IBM Plex Mono'}, bodyFont:{family:'IBM Plex Mono'} } },
+        scales: {
+          x: { grid: { display:false }, ticks: { color:'#9AA6C0', font:{family:'Inter', size:12} } },
+          y: { grid: { color:'rgba(255,255,255,0.06)' }, ticks: { color:'#9AA6C0', font:{family:'IBM Plex Mono', size:11} } }
+        }
+      }
+    });
+
+    const pillClass = d.verdict === 'confirmed' ? 'pill-confirmed' : d.verdict === 'reversed' ? 'pill-reversed' : 'pill-null';
+    document.getElementById('verdictBox').innerHTML = `
+      <span class="verdict-pill ${pillClass}">${d.verdictLabel}</span>
+      <div class="verdict-text">${d.text}</div>
+      <div class="verdict-stats">
+        <div><div class="vstat-val">${d.stat1.v}</div><div class="vstat-lbl">${d.stat1.l}</div></div>
+        <div><div class="vstat-val">${d.stat2.v}</div><div class="vstat-lbl">${d.stat2.l}</div></div>
+      </div>`;
+  }
+  document.querySelectorAll('.hyp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.hyp-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderHyp(btn.dataset.hyp);
+    });
+  });
+  renderHyp('h1');
+
+  /* ---------- SORTABLE TABLES ---------- */
+  const catData = [
+    {cat:'Category 1', pct:37.48}, {cat:'Category 5', pct:18.48},
+    {cat:'Category 8', pct:16.77}, {cat:'Other categories', pct:27.27}
+  ];
+  const segData = [
+    {seg:'High-Value / Loyal', count:1473}, {seg:'Regular Customer', count:2223},
+    {seg:'Deal-Seeker', count:2195}, {seg:'One-Time Buyer', count:0}
+  ];
+
+  function buildTable(tbodyId, data, keys, fmt){
+    const tbody = document.querySelector(tbodyId + ' tbody');
+    tbody.innerHTML = data.map(row => `<tr><td>${row[keys[0]]}</td><td>${fmt(row[keys[1]])}</td></tr>`).join('');
+  }
+  function sortableInit(tableId, data, keys, fmt){
+    let asc = {}; keys.forEach(k => asc[k]=true);
+    buildTable(tableId, data, keys, fmt);
+    document.querySelectorAll(tableId + ' th').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.key;
+        data.sort((a,b) => {
+          const va = a[key], vb = b[key];
+          if(typeof va === 'number') return asc[key] ? va-vb : vb-va;
+          return asc[key] ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+        });
+        asc[key] = !asc[key];
+        buildTable(tableId, data, keys, fmt);
+      });
+    });
+  }
+  sortableInit('#catTable', catData, ['cat','pct'], v => v.toFixed(2) + '%');
+  sortableInit('#segTable', segData, ['seg','count'], v => v.toLocaleString('en-IN'));
+</script>
+
+</body>
+</html>
